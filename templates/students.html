@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Students - Student Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {% if messages %}
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 11000;">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="bi bi-mortarboard-fill me-2"></i>SMS</div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a></li>
+            <li><a href="{% url 'student_list' %}" class="active"><i class="bi bi-people-fill"></i><span>Students</span></a></li>
+            <li><a href="{% url 'course_list' %}"><i class="bi bi-book-fill"></i><span>Courses</span></a></li>
+            <li><a href="{% url 'student_add' %}"><i class="bi bi-person-plus-fill"></i><span>Add Student</span></a></li>
+            <li><a href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></li>
+        </ul>
+    </aside>
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="glass mb-4" style="padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 class="text-gradient mb-1" style="font-size: 2rem; font-weight: 700;">Students</h2>
+                <p class="text-secondary mb-0" style="font-size: 0.95rem;">Manage all student records and information</p>
+            </div>
+            <a href="{% url 'student_add' %}" class="btn-neon" style="padding: 0.75rem 1.5rem;">
+                <i class="bi bi-person-plus-fill me-2"></i>Add New Student
+            </a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="glass mb-4" style="padding: 1.75rem 2rem;">
+            <form method="get" action="{% url 'student_list' %}">
+                <div class="input-group" style="max-width: 600px;">
+                    <span class="input-group-text" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--neon-blue); padding: 0.75rem 1rem;">
+                        <i class="bi bi-search" style="font-size: 1.1rem;"></i>
+                    </span>
+                    <input type="text" name="search" class="form-control" placeholder="Search by name, email, or course..." value="{{ search_query }}" style="background: rgba(255,255,255,0.95); border: 1px solid rgba(255,255,255,0.1); color: #0f172a; padding: 0.75rem 1rem; font-size: 0.95rem;">
+                    <button class="btn btn-neon" type="submit" style="padding: 0.75rem 1.5rem;">
+                        <i class="bi bi-search me-2"></i>Search
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Students Table -->
+        <div class="glass" style="padding: 2rem;">
+            {% if students %}
+            <div class="mb-3" style="display: flex; justify-content: space-between; align-items: center;">
+                <h5 class="text-gradient mb-0" style="font-size: 1.2rem; font-weight: 600;">
+                    <i class="bi bi-people-fill me-2"></i>All Students ({{ students|length }})
+                </h5>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="modern-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 1rem 0.75rem; font-weight: 600;">ID</th>
+                            <th style="padding: 1rem 0.75rem; font-weight: 600;">Name</th>
+                            <th style="padding: 1rem 0.75rem; font-weight: 600;">Email</th>
+                            <th style="padding: 1rem 0.75rem; text-align: center; font-weight: 600;">Age</th>
+                            <th style="padding: 1rem 0.75rem; font-weight: 600;">Course</th>
+                            <th style="padding: 1rem 0.75rem; font-weight: 600;">Joined</th>
+                            <th style="padding: 1rem 0.75rem; text-align: center; font-weight: 600;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.3s ease;">
+                            <td style="padding: 1.25rem 0.75rem;">
+                                <span style="font-weight: 600; color: var(--neon-blue); font-size: 0.95rem;">#{{ student.id }}</span>
+                            </td>
+                            <td style="padding: 1.25rem 0.75rem;">
+                                <div style="display: flex; align-items: center; gap: 0.875rem;">
+                                    <div style="width: 45px; height: 45px; background: linear-gradient(135deg, var(--neon-blue), var(--indigo)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.1rem; flex-shrink: 0;">
+                                        {{ student.full_name|first|upper }}
+                                    </div>
+                                    <div>
+                                        <span class="fw-600" style="font-size: 0.975rem; display: block; line-height: 1.4;">{{ student.full_name }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 1.25rem 0.75rem;">
+                                <span style="font-size: 0.9rem; color: var(--text-secondary);">
+                                    <i class="bi bi-envelope me-2" style="font-size: 0.85rem;"></i>{{ student.email }}
+                                </span>
+                            </td>
+                            <td style="padding: 1.25rem 0.75rem; text-align: center;">
+                                <span style="font-size: 0.975rem; font-weight: 600; color: white;">{{ student.age }}</span>
+                            </td>
+                            <td style="padding: 1.25rem 0.75rem;">
+                                {% if student.course %}
+                                    <span class="badge-neon" style="font-size: 0.85rem; padding: 0.45rem 0.9rem;">
+                                        <i class="bi bi-book-fill me-1"></i>{{ student.course.name }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-secondary" style="font-size: 0.9rem;">
+                                        <i class="bi bi-dash-circle me-1"></i>Not Assigned
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1.25rem 0.75rem;">
+                                <span style="font-size: 0.9rem; color: var(--text-secondary);">
+                                    <i class="bi bi-calendar-event me-2" style="font-size: 0.85rem;"></i>{{ student.created_at|date:"M d, Y" }}
+                                </span>
+                            </td>
+                            <td style="padding: 1.25rem 0.75rem;">
+                                <div style="display: flex; gap: 0.625rem; justify-content: center;">
+                                    <a href="{% url 'student_edit' student.id %}" class="btn-icon" title="Edit Student" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #f97316; background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.3);">
+                                        <i class="bi bi-pencil-fill" style="color: #f97316;"></i>
+                                    </a>
+                                    <form method="post" action="{% url 'student_delete' student.id %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-icon danger" title="Delete Student" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);" onclick="return confirm('Are you sure you want to delete {{ student.full_name }}?')">
+                                            <i class="bi bi-trash-fill" style="color: #ef4444;"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5" style="padding: 3rem 1rem;">
+                <i class="bi bi-inbox" style="font-size: 5rem; color: var(--text-secondary); opacity: 0.4;"></i>
+                <h4 class="text-gradient mt-4 mb-2" style="font-size: 1.5rem; font-weight: 600;">No Students Found</h4>
+                <p class="text-secondary mb-4" style="font-size: 1.05rem;">
+                    {% if search_query %}
+                        No students found matching "<strong>{{ search_query }}</strong>". 
+                        <a href="{% url 'student_list' %}" class="text-gradient" style="font-weight: 600; text-decoration: none;">
+                            <i class="bi bi-x-circle me-1"></i>Clear search
+                        </a>
+                    {% else %}
+                        Get started by adding your first student to the system.
+                    {% endif %}
+                </p>
+                {% if not search_query %}
+                <a href="{% url 'student_add' %}" class="btn-neon" style="padding: 0.875rem 2rem; font-size: 1rem;">
+                    <i class="bi bi-person-plus-fill me-2"></i>Add Your First Student
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
